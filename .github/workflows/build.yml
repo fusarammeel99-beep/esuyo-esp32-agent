@@ -25,8 +25,17 @@ jobs:
       - name: Build firmware
         run: pio run
 
+      - name: Collect firmware files
+        run: |
+          mkdir -p firmware_bundle
+          cp .pio/build/esp32dev/firmware.bin firmware_bundle/
+          cp .pio/build/esp32dev/bootloader.bin firmware_bundle/
+          cp .pio/build/esp32dev/partitions.bin firmware_bundle/
+          find ~/.platformio/packages -name boot_app0.bin -exec cp {} firmware_bundle/ \; -quit
+          ls -lh firmware_bundle
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: ESP32-Firmware
-          path: .pio/build/esp32dev/firmware.bin
+          name: ESP32-Firmware-Full
+          path: firmware_bundle/*.bin
