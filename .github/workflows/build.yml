@@ -1,41 +1,23 @@
-name: Build ESP32 Firmware
+[platformio]
+default_envs = esp32dev
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+monitor_speed = 115200
+monitor_rts = 1
+monitor_dtr = 1
 
-    steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
+upload_protocol = esptool
+upload_speed = 460800
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
+lib_deps =
+    bblanchon/ArduinoJson@^7.4.2
 
-      - name: Install PlatformIO
-        run: pip install platformio
+build_flags =
+    -DCORE_DEBUG_LEVEL=0
 
-      - name: Build firmware
-        run: pio run
-
-      - name: Collect firmware files
-        run: |
-          mkdir -p firmware_bundle
-          cp .pio/build/esp32dev/firmware.bin firmware_bundle/
-          cp .pio/build/esp32dev/bootloader.bin firmware_bundle/
-          cp .pio/build/esp32dev/partitions.bin firmware_bundle/
-          find ~/.platformio/packages -name boot_app0.bin -exec cp {} firmware_bundle/ \; -quit
-          ls -lh firmware_bundle
-
-      - name: Upload firmware
-        uses: actions/upload-artifact@v4
-        with:
-          name: ESP32-Firmware-Full
-          path: firmware_bundle/*.bin
+board_build.partitions = partitions_singleapp.csv
+board_build.filesystem = littlefs
